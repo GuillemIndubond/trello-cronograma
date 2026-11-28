@@ -308,11 +308,12 @@
     return html;
   }
 
-  function overlapHtml(lane, range, dayW) {
+  function loadHtml(lane, range, dayW) {
+    var today = state.data.today;
     var counts = new Array(range.days).fill(0);
     lane.cards.forEach(function (c) {
       if (c.done) return;
-      var end = c.overdue ? state.data.today : c.to;
+      var end = c.overdue ? today : c.to;
       for (var n = c.from; n <= end; n++) {
         var i = n - range.from;
         if (i >= 0 && i < range.days) counts[i]++;
@@ -321,14 +322,16 @@
     var html = '';
     var i = 0;
     while (i < range.days) {
-      if (counts[i] < 2) { i++; continue; }
+      var count = counts[i];
+      if (!count) { i++; continue; }
       var startI = i;
-      var peak = 0;
-      while (i < range.days && counts[i] >= 2) { peak = Math.max(peak, counts[i]); i++; }
+      while (i < range.days && counts[i] === count) i++;
       var width = (i - startI) * dayW;
-      var tip = peak + ' targetes alhora';
-      html += '<div class="overlap" title="' + tip + '" style="left:' + (startI * dayW + 1) + 'px;width:' + (width - 2) + 'px"></div>';
-      html += '<div class="overlap-label" style="left:' + (startI * dayW + 2) + 'px">' + peak + ' alhora</div>';
+      var level = count >= 3 ? 3 : count;
+      var text = count >= 2 ? (width >= 56 ? count + ' alhora' : String(count)) : '';
+      var tip = count === 1 ? '1 tasca' : count + ' tasques alhora';
+      html += '<div class="load load-' + level + '" title="' + tip + '" style="left:' + (startI * dayW) + 'px;width:' + width + 'px">' +
+        text + '</div>';
     }
     return html;
   }
@@ -352,15 +355,6 @@
 
   function freeText(w) {
     return w.freeDay <= state.data.today ? 'lliure ara' : 'lliure el ' + dateFormat.format(dayDate(w.freeDay));
-  }
-
-  function freeMarkerHtml(lane, range, dayW) {
-    if (lane.kind !== 'member') return '';
-    var w = workload(lane);
-    if (w.freeDay <= state.data.today) return '';
-    var x = (w.freeDay - range.from) * dayW;
-    return '<div class="free-marker" style="left:' + x + 'px" title="' + escapeHtml(lane.title) + ' queda lliure el ' +
-      dateFormat.format(dayDate(w.freeDay)) + '"><span>Lliure</span></div>';
   }
 
   function laneLeftHtml(lane) {
@@ -448,7 +442,7 @@
 
     lanes.forEach(function (lane) {
       rows += '<div class="lane-left">' + laneLeftHtml(lane) + '</div>' +
-        '<div class="lane-right">' + overlapHtml(lane, range, dayW) + freeMarkerHtml(lane, range, dayW) + '</div>';
+        '<div class="lane-right">' + loadHtml(lane, range, dayW) + '</div>';
       rowsHeight += 44;
       lane.cards.forEach(function (c) {
         rows += '<div class="row" style="display:contents">' +
