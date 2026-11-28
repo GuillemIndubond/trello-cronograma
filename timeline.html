@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="ca">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Timeline</title>
+  <title>Cronograma</title>
   <link rel="stylesheet" href="timeline.css">
   <script src="https://p.trellocdn.com/power-up.min.js"></script>
 </head>
@@ -11,38 +11,38 @@
   <header class="toolbar">
     <div class="toolbar-group">
       <label class="field">
-        <span class="field-label">Group by</span>
+        <span class="field-label">Agrupa per</span>
         <select id="group-by" class="select">
-          <option value="member">Member</option>
-          <option value="list">List</option>
-          <option value="label">Label</option>
+          <option value="member">Membre</option>
+          <option value="list">Llista</option>
+          <option value="label">Etiqueta</option>
         </select>
       </label>
       <label class="field">
-        <span class="field-label">Member</span>
-        <select id="filter-member" class="select"><option value="">All members</option></select>
+        <span class="field-label">Membre</span>
+        <select id="filter-member" class="select"><option value="">Tots els membres</option></select>
       </label>
       <label class="field">
-        <span class="field-label">List</span>
-        <select id="filter-list" class="select"><option value="">All lists</option></select>
+        <span class="field-label">Llista</span>
+        <select id="filter-list" class="select"><option value="">Totes les llistes</option></select>
       </label>
       <label class="field">
-        <span class="field-label">Label</span>
-        <select id="filter-label" class="select"><option value="">All labels</option></select>
+        <span class="field-label">Etiqueta</span>
+        <select id="filter-label" class="select"><option value="">Totes les etiquetes</option></select>
       </label>
       <label class="check">
         <input type="checkbox" id="show-done" checked>
-        <span>Show completed</span>
+        <span>Mostra les completades</span>
       </label>
     </div>
     <div class="toolbar-group toolbar-end">
-      <span id="sample-chip" class="chip" hidden>Sample data</span>
-      <div class="segmented" role="group" aria-label="Zoom">
-        <button type="button" class="seg" data-zoom="day">Days</button>
-        <button type="button" class="seg" data-zoom="week">Weeks</button>
-        <button type="button" class="seg" data-zoom="month">Months</button>
+      <span id="sample-chip" class="chip" hidden>Dades de mostra</span>
+      <div class="segmented" role="group" aria-label="Escala">
+        <button type="button" class="seg" data-zoom="day">Dies</button>
+        <button type="button" class="seg" data-zoom="week">Setmanes</button>
+        <button type="button" class="seg" data-zoom="month">Mesos</button>
       </div>
-      <button type="button" id="go-today" class="btn">Today</button>
+      <button type="button" id="go-today" class="btn">Avui</button>
     </div>
   </header>
 

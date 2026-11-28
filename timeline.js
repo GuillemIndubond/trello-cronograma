@@ -69,10 +69,14 @@
     zoomButtons: Array.prototype.slice.call(document.querySelectorAll('[data-zoom]'))
   };
 
-  var dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  var monthFormat = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  var shortMonthFormat = new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' });
-  var weekdayFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'narrow', timeZone: 'UTC' });
+  var MONTHS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+  var MONTHS_SHORT = ['gen.', 'febr.', 'març', 'abr.', 'maig', 'juny', 'jul.', 'ag.', 'set.', 'oct.', 'nov.', 'des.'];
+  var WEEKDAYS = ['dg', 'dl', 'dt', 'dc', 'dj', 'dv', 'ds'];
+
+  var dateFormat = { format: function (d) { return d.getUTCDate() + ' ' + MONTHS_SHORT[d.getUTCMonth()]; } };
+  var monthFormat = { format: function (d) { return MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); } };
+  var shortMonthFormat = { format: function (d) { return MONTHS_SHORT[d.getUTCMonth()]; } };
+  var weekdayFormat = { format: function (d) { return WEEKDAYS[d.getUTCDay()]; } };
 
   function dayNumber(date) {
     return Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS);
@@ -92,8 +96,8 @@
     });
   }
 
-  function plural(n, word) {
-    return n + ' ' + word + (n === 1 ? '' : 's');
+  function plural(n, one, many) {
+    return n + ' ' + (n === 1 ? one : many);
   }
 
   function labelStyle(color) {
@@ -122,7 +126,7 @@
         id: c.id,
         name: c.name,
         url: c.url,
-        list: listById[c.idList] || { id: c.idList, name: 'Unknown list', order: 999 },
+        list: listById[c.idList] || { id: c.idList, name: 'Llista desconeguda', order: 999 },
         labels: c.labels || [],
         members: c.members || [],
         start: start,
@@ -195,7 +199,7 @@
   }
 
   function labelName(l) {
-    return l.name || (l.color ? l.color.replace('_', ' ') + ' label' : 'Label');
+    return l.name || (l.color ? 'Etiqueta ' + l.color.replace('_', ' ') : 'Etiqueta');
   }
 
   function buildLanes(cards) {
@@ -213,7 +217,7 @@
     if (state.groupBy === 'member') {
       state.data.members.forEach(function (m) { lane(m.id, { kind: 'member', title: m.fullName, member: m }); });
       cards.forEach(function (c) {
-        if (!c.members.length) lane('__none', { kind: 'none', title: 'Unassigned' }).cards.push(c);
+        if (!c.members.length) lane('__none', { kind: 'none', title: 'Sense assignar' }).cards.push(c);
         c.members.forEach(function (m) { lane(m.id, { kind: 'member', title: m.fullName, member: m }).cards.push(c); });
       });
       var none = byKey.__none;
@@ -224,7 +228,7 @@
     } else {
       state.data.labels.forEach(function (l) { lane(l.id, { kind: 'label', title: labelName(l), color: l.color }); });
       cards.forEach(function (c) {
-        if (!c.labels.length) lane('__none', { kind: 'none', title: 'No label' }).cards.push(c);
+        if (!c.labels.length) lane('__none', { kind: 'none', title: 'Sense etiqueta' }).cards.push(c);
         c.labels.forEach(function (l) { lane(l.id, { kind: 'label', title: labelName(l), color: l.color }).cards.push(c); });
       });
       var noLabel = byKey.__none;
@@ -322,10 +326,10 @@
       var peak = 0;
       while (i < range.days && counts[i] >= 2) { peak = Math.max(peak, counts[i]); i++; }
       var width = (i - startI) * dayW;
-      var tip = peak + ' cards running at once';
+      var tip = peak + ' targetes alhora';
       html += '<div class="overlap" title="' + tip + '" style="left:' + (startI * dayW + 1) + 'px;width:' + (width - 2) + 'px"></div>';
       if (width >= 64) {
-        html += '<div class="overlap-label" style="left:' + (startI * dayW + 2) + 'px">' + peak + ' at once</div>';
+        html += '<div class="overlap-label" style="left:' + (startI * dayW + 2) + 'px">' + peak + ' alhora</div>';
       }
     }
     return html;
@@ -345,8 +349,8 @@
       lead = '<span class="swatch" style="' + (labelStyle(lane.color) || 'background:var(--bar-none)') + '"></span>';
     }
     return lead + '<span class="lane-name">' + escapeHtml(lane.title) + '</span>' +
-      '<span class="lane-counts">' + open + ' open' +
-      (overdue ? ' · <span class="overdue">' + overdue + ' overdue</span>' : '') + '</span>';
+      '<span class="lane-counts">' + plural(open, 'oberta', 'obertes') +
+      (overdue ? ' · <span class="overdue">' + plural(overdue, 'endarrerida', 'endarrerides') + '</span>' : '') + '</span>';
   }
 
   function dueHtml(c) {
@@ -389,13 +393,13 @@
     updateFilterHighlights();
 
     if (!state.data.cards.some(function (c) { return c.from !== null; })) {
-      el.chart.innerHTML = stateHtml('No card has dates yet',
-        'The timeline draws a bar from each card\'s start date to its due date. Open a card, choose Dates, and set a start date and a due date.');
+      el.chart.innerHTML = stateHtml('Encara cap targeta té dates',
+        'El cronograma dibuixa una barra des de la data d\'inici de cada targeta fins a la de venciment. Obre una targeta, tria Dates i posa-hi una data d\'inici i una de venciment.');
       return;
     }
     if (!dated.length) {
-      el.chart.innerHTML = stateHtml('No cards match these filters',
-        'Try another member, list or label, or show every card again.', '<button type="button" class="btn" data-action="clear">Clear filters</button>');
+      el.chart.innerHTML = stateHtml('Cap targeta coincideix amb aquests filtres',
+        'Prova un altre membre, llista o etiqueta, o torna a mostrar totes les targetes.', '<button type="button" class="btn" data-action="clear">Treu els filtres</button>');
       return;
     }
 
@@ -420,7 +424,7 @@
     });
 
     var todayX = (state.data.today - range.from + 0.5) * dayW;
-    var cornerTitle = state.groupBy === 'member' ? 'Member and card' : state.groupBy === 'list' ? 'List and card' : 'Label and card';
+    var cornerTitle = state.groupBy === 'member' ? 'Membre i targeta' : state.groupBy === 'list' ? 'Llista i targeta' : 'Etiqueta i targeta';
 
     el.chart.innerHTML =
       '<div class="grid" style="grid-template-columns:' + LEFT_WIDTH + 'px ' + width + 'px;grid-template-rows:' + SCALE_HEIGHT + 'px">' +
@@ -484,9 +488,10 @@
       return;
     }
     el.undated.hidden = false;
-    el.undated.innerHTML = '<details><summary><strong>' + plural(cards.length, 'card') + ' without dates</strong> ' +
-      (cards.length === 1 ? 'is' : 'are') + ' not on the timeline. Give ' + (cards.length === 1 ? 'it' : 'them') +
-      ' a start and due date in the card\'s Dates section.</summary><ul>' +
+    var one = cards.length === 1;
+    el.undated.innerHTML = '<details><summary><strong>' + plural(cards.length, 'targeta', 'targetes') + ' sense dates</strong> ' +
+      (one ? 'no surt' : 'no surten') + ' al cronograma. ' + (one ? 'Posa-li' : 'Posa-hi') +
+      ' una data d\'inici i una de venciment a l\'apartat Dates de la targeta.</summary><ul>' +
       cards.map(function (c) {
         return '<li><button type="button" class="btn" data-card="' + c.id + '">' + escapeHtml(c.name) + '</button></li>';
       }).join('') + '</ul></details>';
@@ -502,9 +507,9 @@
 
   function fillFilters() {
     var d = state.data;
-    fillSelect(el.member, d.members.map(function (m) { return { id: m.id, name: m.fullName }; }), 'All members', 'Unassigned');
-    fillSelect(el.list, d.lists.map(function (l) { return { id: l.id, name: l.name }; }), 'All lists');
-    fillSelect(el.label, d.labels.map(function (l) { return { id: l.id, name: labelName(l) }; }), 'All labels', 'No label');
+    fillSelect(el.member, d.members.map(function (m) { return { id: m.id, name: m.fullName }; }), 'Tots els membres', 'Sense assignar');
+    fillSelect(el.list, d.lists.map(function (l) { return { id: l.id, name: l.name }; }), 'Totes les llistes');
+    fillSelect(el.label, d.labels.map(function (l) { return { id: l.id, name: labelName(l) }; }), 'Totes les etiquetes', 'Sense etiqueta');
     el.groupBy.value = state.groupBy;
   }
 
@@ -527,16 +532,16 @@
   function showPopover(target) {
     var c = cardById(target.dataset.card);
     if (!c) return;
-    var rows = '<dt>List</dt><dd>' + escapeHtml(c.list.name) + '</dd>';
-    if (c.start) rows += '<dt>Start</dt><dd>' + dateFormat.format(dayDate(dayNumber(c.start))) + '</dd>';
+    var rows = '<dt>Llista</dt><dd>' + escapeHtml(c.list.name) + '</dd>';
+    if (c.start) rows += '<dt>Inici</dt><dd>' + dateFormat.format(dayDate(dayNumber(c.start))) + '</dd>';
     if (c.due) {
-      rows += '<dt>Due</dt><dd>' + dateFormat.format(dayDate(dayNumber(c.due))) +
-        (c.done ? ' · complete' : c.overdue ? ' · <span class="late">' + plural(c.lateDays, 'day') + ' overdue</span>' : '') + '</dd>';
+      rows += '<dt>Venciment</dt><dd>' + dateFormat.format(dayDate(dayNumber(c.due))) +
+        (c.done ? ' · completada' : c.overdue ? ' · <span class="late">' + plural(c.lateDays, 'dia', 'dies') + ' de retard</span>' : '') + '</dd>';
     }
-    rows += '<dt>Members</dt><dd>' + (c.members.length
-      ? escapeHtml(c.members.map(function (m) { return m.fullName; }).join(', ')) : 'Unassigned') + '</dd>';
+    rows += '<dt>Membres</dt><dd>' + (c.members.length
+      ? escapeHtml(c.members.map(function (m) { return m.fullName; }).join(', ')) : 'Sense assignar') + '</dd>';
     if (c.labels.length) {
-      rows += '<dt>Labels</dt><dd class="popover-labels">' + c.labels.map(function (l) {
+      rows += '<dt>Etiquetes</dt><dd class="popover-labels">' + c.labels.map(function (l) {
         return '<span style="' + (labelStyle(l.color) || 'background:var(--bar-none)') + '">' + escapeHtml(labelName(l)) + '</span>';
       }).join('') + '</dd>';
     }
@@ -650,13 +655,13 @@
       rows += '<div class="skeleton-row"><span style="width:' + (50 + (i * 37) % 40) + '%"></span>' +
         '<span style="width:' + (10 + (i * 23) % 25) + '%;margin-left:' + (5 + (i * 41) % 50) + '%"></span></div>';
     }
-    el.chart.innerHTML = '<div class="skeleton" aria-label="Loading cards">' + rows + '</div>';
+    el.chart.innerHTML = '<div class="skeleton" aria-label="Carregant les targetes">' + rows + '</div>';
   }
 
   function showError(err) {
-    el.chart.innerHTML = stateHtml('Couldn\'t read this board',
-      'Trello didn\'t return the cards' + (err && err.message ? ' (' + err.message + ')' : '') + '. Check your connection and try again.',
-      '<button type="button" class="btn" id="retry">Try again</button>');
+    el.chart.innerHTML = stateHtml('No s\'ha pogut llegir el tauler',
+      'Trello no ha retornat les targetes' + (err && err.message ? ' (' + err.message + ')' : '') + '. Comprova la connexió i torna-ho a provar.',
+      '<button type="button" class="btn" id="retry">Torna-ho a provar</button>');
     document.getElementById('retry').addEventListener('click', start);
   }
 

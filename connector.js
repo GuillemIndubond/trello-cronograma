@@ -10,13 +10,13 @@
           dark: base + 'icon-light.svg',
           light: base + 'icon-dark.svg'
         },
-        text: 'Timeline',
+        text: 'Cronograma',
         condition: 'always',
         callback: function (t) {
           return t.modal({
             url: base + 'timeline.html',
             fullscreen: true,
-            title: 'Timeline'
+            title: 'Cronograma'
           });
         }
       }];
