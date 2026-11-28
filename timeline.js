@@ -326,12 +326,24 @@
       if (!count) { i++; continue; }
       var startI = i;
       while (i < range.days && counts[i] === count) i++;
-      var width = (i - startI) * dayW;
       var level = count >= 3 ? 3 : count;
-      var text = count >= 2 ? count + ' alhora' : '';
-      var tip = count === 1 ? '1 tasca' : count + ' tasques alhora';
-      html += '<div class="load load-' + level + '" title="' + tip + '" style="left:' + (startI * dayW) + 'px;width:' + width + 'px">' +
-        text + '</div>';
+      html += '<div class="load load-' + level + '" title="' + plural(count, 'tasca', 'tasques') + '" style="left:' +
+        (startI * dayW) + 'px;width:' + ((i - startI) * dayW) + 'px"></div>';
+    }
+    i = 0;
+    while (i < range.days) {
+      if (counts[i] < 2) { i++; continue; }
+      var from = i;
+      var low = counts[i];
+      var peak = counts[i];
+      while (i < range.days && counts[i] >= 2) {
+        low = Math.min(low, counts[i]);
+        peak = Math.max(peak, counts[i]);
+        i++;
+      }
+      var text = (low === peak ? '' : 'fins a ') + peak + ' tasques';
+      html += '<div class="load-label" style="left:' + (from * dayW) + 'px;width:' + ((i - from) * dayW) + 'px">' +
+        '<span>' + text + '</span></div>';
     }
     return html;
   }
@@ -516,7 +528,7 @@
   }
 
   var LEGEND = '<div class="legend" aria-label="Llegenda de la franja de càrrega">' +
-    '<span><i class="load-1"></i>1 tasca</span><span><i class="load-2"></i>2 alhora</span>' +
+    '<span><i class="load-1"></i>1 tasca</span><span><i class="load-2"></i>2 tasques</span>' +
     '<span><i class="load-3"></i>3 o més</span><span><i class="legend-tail"></i>Endarrerida</span></div>';
 
   function renderUndated(cards) {
@@ -609,6 +621,7 @@
   function applyTheme(theme) {
     state.theme = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', state.theme);
+    document.body.setAttribute('data-theme', state.theme);
   }
 
   function trelloTheme() {
