@@ -574,23 +574,40 @@
     document.documentElement.setAttribute('data-theme', state.theme);
   }
 
+  function trelloTheme() {
+    var mode = document.documentElement.getAttribute('data-color-mode');
+    if (mode) return mode;
+    try {
+      var ctx = t.getContext();
+      return ctx && (ctx.theme || ctx.initialTheme);
+    } catch (e) {
+      return null;
+    }
+  }
+
   function initTheme() {
-    var media = window.matchMedia('(prefers-color-scheme: dark)');
-    var fromTrello = null;
-    if (t) {
-      try {
-        var ctx = t.getContext();
-        if (ctx && ctx.theme) fromTrello = ctx.theme;
-      } catch (e) {}
-    }
     var forced = params.get('theme');
-    applyTheme(forced || fromTrello || (media.matches ? 'dark' : 'light'));
-    if (!fromTrello && !forced) {
-      media.addEventListener('change', function (e) {
-        applyTheme(e.matches ? 'dark' : 'light');
-        if (state.data) render();
-      });
+    if (forced) {
+      applyTheme(forced);
+      return;
     }
+    if (t) {
+      applyTheme(trelloTheme() || 'light');
+      new MutationObserver(function () {
+        var theme = trelloTheme();
+        if (theme && theme !== state.theme) {
+          applyTheme(theme);
+          if (state.data) render();
+        }
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-color-mode'] });
+      return;
+    }
+    var media = window.matchMedia('(prefers-color-scheme: dark)');
+    applyTheme(media.matches ? 'dark' : 'light');
+    media.addEventListener('change', function (e) {
+      applyTheme(e.matches ? 'dark' : 'light');
+      if (state.data) render();
+    });
   }
 
   /* Events */
