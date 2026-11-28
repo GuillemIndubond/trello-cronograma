@@ -620,8 +620,8 @@
 
   function applyTheme(theme) {
     state.theme = theme === 'dark' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', state.theme);
-    document.body.setAttribute('data-theme', state.theme);
+    document.documentElement.setAttribute('data-tl-theme', state.theme);
+    document.body.setAttribute('data-tl-theme', state.theme);
   }
 
   function trelloTheme() {

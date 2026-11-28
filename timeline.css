@@ -36,7 +36,7 @@
   color-scheme: light;
 }
 
-:root[data-theme="dark"], body[data-theme="dark"] {
+:root[data-tl-theme="dark"], body[data-tl-theme="dark"] {
   --surface: #1D2125;
   --surface-sunken: #161A1D;
   --neutral: #A1BDD914;
@@ -487,8 +487,8 @@ body {
 .due.is-overdue { color: #FFFFFF; background: var(--danger); }
 .due.is-soon { color: #172B4D; background: var(--warning); }
 .due.is-done { color: #FFFFFF; background: var(--success); }
-[data-theme="dark"] .due.is-overdue,
-[data-theme="dark"] .due.is-done { color: #1D2125; }
+[data-tl-theme="dark"] .due.is-overdue,
+[data-tl-theme="dark"] .due.is-done { color: #1D2125; }
 
 .due svg { width: 12px; height: 12px; }
 
