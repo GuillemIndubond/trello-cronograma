@@ -328,9 +328,7 @@
       var width = (i - startI) * dayW;
       var tip = peak + ' targetes alhora';
       html += '<div class="overlap" title="' + tip + '" style="left:' + (startI * dayW + 1) + 'px;width:' + (width - 2) + 'px"></div>';
-      if (width >= 64) {
-        html += '<div class="overlap-label" style="left:' + (startI * dayW + 2) + 'px">' + peak + ' alhora</div>';
-      }
+      html += '<div class="overlap-label" style="left:' + (startI * dayW + 2) + 'px">' + peak + ' alhora</div>';
     }
     return html;
   }
