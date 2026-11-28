@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Timeline</title>
+  <link rel="stylesheet" href="timeline.css">
+  <script src="https://p.trellocdn.com/power-up.min.js"></script>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="toolbar-group">
+      <label class="field">
+        <span class="field-label">Group by</span>
+        <select id="group-by" class="select">
+          <option value="member">Member</option>
+          <option value="list">List</option>
+          <option value="label">Label</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field-label">Member</span>
+        <select id="filter-member" class="select"><option value="">All members</option></select>
+      </label>
+      <label class="field">
+        <span class="field-label">List</span>
+        <select id="filter-list" class="select"><option value="">All lists</option></select>
+      </label>
+      <label class="field">
+        <span class="field-label">Label</span>
+        <select id="filter-label" class="select"><option value="">All labels</option></select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="show-done" checked>
+        <span>Show completed</span>
+      </label>
+    </div>
+    <div class="toolbar-group toolbar-end">
+      <span id="sample-chip" class="chip" hidden>Sample data</span>
+      <div class="segmented" role="group" aria-label="Zoom">
+        <button type="button" class="seg" data-zoom="day">Days</button>
+        <button type="button" class="seg" data-zoom="week">Weeks</button>
+        <button type="button" class="seg" data-zoom="month">Months</button>
+      </div>
+      <button type="button" id="go-today" class="btn">Today</button>
+    </div>
+  </header>
+
+  <main id="chart" class="chart" aria-live="polite"></main>
+
+  <footer id="undated" class="undated" hidden></footer>
+
+  <div id="popover" class="popover" role="tooltip" hidden></div>
+
+  <script src="demo-data.js"></script>
+  <script src="timeline.js"></script>
+</body>
+</html>

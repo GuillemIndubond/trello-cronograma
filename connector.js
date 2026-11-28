@@ -1,0 +1,25 @@
+(function () {
+  'use strict';
+
+  var base = window.location.href.replace(/[^/]*$/, '');
+
+  window.TrelloPowerUp.initialize({
+    'board-buttons': function () {
+      return [{
+        icon: {
+          dark: base + 'icon-light.svg',
+          light: base + 'icon-dark.svg'
+        },
+        text: 'Timeline',
+        condition: 'always',
+        callback: function (t) {
+          return t.modal({
+            url: base + 'timeline.html',
+            fullscreen: true,
+            title: 'Timeline'
+          });
+        }
+      }];
+    }
+  });
+})();
