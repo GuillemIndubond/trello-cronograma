@@ -390,12 +390,13 @@
     return '<span class="due ' + cls + '">' + icon + dateFormat.format(dayDate(dayNumber(c.due))) + '</span>';
   }
 
-  function barHtml(c, range, dayW) {
+  function barHtml(c, range, dayW, lane) {
     var left = (c.from - range.from) * dayW;
     var days = c.to - c.from + 1;
     var width = days * dayW;
     var point = !c.start || !c.due;
-    var style = labelStyle(c.labels[0] && c.labels[0].color) || 'background:var(--bar-none);color:var(--bar-none-text);';
+    var color = lane.kind === 'label' ? lane.color : c.labels[0] && c.labels[0].color;
+    var style = labelStyle(color) || 'background:var(--bar-none);color:var(--bar-none-text);';
     var cls = 'bar' + (c.done ? ' is-done' : '') + (point && dayW < 24 ? ' is-point' : '');
     var inset = width > 8 ? 2 : 0;
     var html = '<button type="button" class="' + cls + '" data-card="' + c.id + '" aria-label="' + escapeHtml(c.name) + '"' +
@@ -448,7 +449,7 @@
         rows += '<div class="row" style="display:contents">' +
           '<div class="row-left by-' + state.groupBy + '"><button type="button" class="row-title' + (c.done ? ' is-done' : '') +
           '" data-card="' + c.id + '" title="' + escapeHtml(c.name) + '">' + escapeHtml(c.name) + '</button>' + dueHtml(c) + '</div>' +
-          '<div class="row-right">' + barHtml(c, range, dayW) + '</div></div>';
+          '<div class="row-right">' + barHtml(c, range, dayW, lane) + '</div></div>';
         rowsHeight += 32;
       });
     });
@@ -656,6 +657,12 @@
       });
     });
     el.today.addEventListener('click', function () {
+      var line = el.chart.querySelector('.today-line');
+      if (line) {
+        line.classList.remove('is-pulsing');
+        void line.offsetWidth;
+        line.classList.add('is-pulsing');
+      }
       if (el.chart._range) {
         el.chart.scrollTo({ left: Math.max(0, (state.data.today - el.chart._range.from) * el.chart._dayW - (el.chart.clientWidth - leftWidth()) / 3), behavior: 'smooth' });
       }

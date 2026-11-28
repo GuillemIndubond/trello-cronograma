@@ -214,6 +214,7 @@ body {
 .grid {
   position: relative;
   display: grid;
+  width: max-content;
   min-width: 100%;
 }
 
@@ -302,6 +303,14 @@ body {
   background: var(--primary);
   z-index: 1;
   pointer-events: none;
+}
+
+.today-line.is-pulsing { animation: today-pulse 900ms ease-out; }
+
+@keyframes today-pulse {
+  0% { box-shadow: 0 0 0 0 var(--primary); width: 2px; }
+  30% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 35%, transparent); width: 4px; margin-left: -2px; }
+  100% { box-shadow: 0 0 0 0 transparent; width: 2px; }
 }
 
 .weekday {

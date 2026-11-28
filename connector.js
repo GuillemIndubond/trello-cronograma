@@ -14,7 +14,7 @@
         condition: 'always',
         callback: function (t) {
           return t.modal({
-            url: base + 'timeline.html?v=20261128194207',
+            url: base + 'timeline.html?v=20261128195037',
             fullscreen: true,
             title: 'Cronograma'
           });
