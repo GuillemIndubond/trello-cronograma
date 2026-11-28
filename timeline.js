@@ -244,7 +244,7 @@
   function defaultGroupBy(data) {
     var assigned = {};
     data.cards.forEach(function (c) { c.members.forEach(function (m) { assigned[m.id] = true; }); });
-    return Object.keys(assigned).length >= 2 ? 'member' : 'list';
+    return Object.keys(assigned).length ? 'member' : 'list';
   }
 
   /* Rendering */
@@ -335,6 +335,36 @@
     return html;
   }
 
+  function workload(lane) {
+    var today = state.data.today;
+    var pending = lane.cards.filter(function (c) { return !c.done; });
+    var now = pending.filter(function (c) { return c.overdue || (c.from <= today && c.to >= today); }).length;
+    var overdue = pending.filter(function (c) { return c.overdue; }).length;
+    var freeDay = today;
+    var busy = true;
+    while (busy) {
+      busy = pending.some(function (c) {
+        var end = c.overdue ? today : c.to;
+        return c.from <= freeDay && end >= freeDay;
+      });
+      if (busy) freeDay++;
+    }
+    return { now: now, overdue: overdue, freeDay: freeDay };
+  }
+
+  function freeText(w) {
+    return w.freeDay <= state.data.today ? 'lliure ara' : 'lliure el ' + dateFormat.format(dayDate(w.freeDay));
+  }
+
+  function freeMarkerHtml(lane, range, dayW) {
+    if (lane.kind !== 'member') return '';
+    var w = workload(lane);
+    if (w.freeDay <= state.data.today) return '';
+    var x = (w.freeDay - range.from) * dayW;
+    return '<div class="free-marker" style="left:' + x + 'px" title="' + escapeHtml(lane.title) + ' queda lliure el ' +
+      dateFormat.format(dayDate(w.freeDay)) + '"><span>Lliure</span></div>';
+  }
+
   function laneLeftHtml(lane) {
     var open = lane.cards.filter(function (c) { return !c.done; }).length;
     var overdue = lane.cards.filter(function (c) { return c.overdue; }).length;
@@ -347,6 +377,14 @@
         : initials) + '</span>';
     } else if (lane.kind === 'label') {
       lead = '<span class="swatch" style="' + (labelStyle(lane.color) || 'background:var(--bar-none)') + '"></span>';
+    }
+    if (lane.kind === 'member') {
+      var w = workload(lane);
+      var free = freeText(w);
+      return lead + '<span class="lane-text"><span class="lane-name">' + escapeHtml(lane.title) + '</span>' +
+        '<span class="lane-sub">' + (w.now ? plural(w.now, 'tasca', 'tasques') + ' ara' : 'Cap tasca ara') +
+        (free ? ' · <span class="free">' + free + '</span>' : '') + '</span></span>' +
+        (w.overdue ? '<span class="lane-counts"><span class="overdue">' + plural(w.overdue, 'endarrerida', 'endarrerides') + '</span></span>' : '');
     }
     return lead + '<span class="lane-name">' + escapeHtml(lane.title) + '</span>' +
       '<span class="lane-counts">' + plural(open, 'oberta', 'obertes') +
@@ -412,7 +450,7 @@
 
     lanes.forEach(function (lane) {
       rows += '<div class="lane-left">' + laneLeftHtml(lane) + '</div>' +
-        '<div class="lane-right">' + overlapHtml(lane, range, dayW) + '</div>';
+        '<div class="lane-right">' + overlapHtml(lane, range, dayW) + freeMarkerHtml(lane, range, dayW) + '</div>';
       rowsHeight += 44;
       lane.cards.forEach(function (c) {
         rows += '<div class="row" style="display:contents">' +
