@@ -328,7 +328,7 @@
       while (i < range.days && counts[i] === count) i++;
       var width = (i - startI) * dayW;
       var level = count >= 3 ? 3 : count;
-      var text = count >= 2 ? (width >= 56 ? count + ' alhora' : String(count)) : '';
+      var text = count >= 2 ? count + ' alhora' : '';
       var tip = count === 1 ? '1 tasca' : count + ' tasques alhora';
       html += '<div class="load load-' + level + '" title="' + tip + '" style="left:' + (startI * dayW) + 'px;width:' + width + 'px">' +
         text + '</div>';
@@ -342,13 +342,11 @@
     var now = pending.filter(function (c) { return c.overdue || (c.from <= today && c.to >= today); }).length;
     var overdue = pending.filter(function (c) { return c.overdue; }).length;
     var freeDay = today;
-    var busy = true;
-    while (busy) {
-      busy = pending.some(function (c) {
-        var end = c.overdue ? today : c.to;
-        return c.from <= freeDay && end >= freeDay;
-      });
-      if (busy) freeDay++;
+    while (mondayIndex(freeDay) >= 5 || pending.some(function (c) {
+      var end = c.overdue ? today : c.to;
+      return c.from <= freeDay && end >= freeDay;
+    })) {
+      freeDay++;
     }
     return { now: now, overdue: overdue, freeDay: freeDay };
   }
@@ -396,12 +394,17 @@
     var width = days * dayW;
     var point = !c.start || !c.due;
     var color = lane.kind === 'label' ? lane.color : c.labels[0] && c.labels[0].color;
+    if (c.done && color) color = color.split('_')[0] + '_light';
     var style = labelStyle(color) || 'background:var(--bar-none);color:var(--bar-none-text);';
     var cls = 'bar' + (c.done ? ' is-done' : '') + (point && dayW < 24 ? ' is-point' : '');
     var inset = width > 8 ? 2 : 0;
     var html = '<button type="button" class="' + cls + '" data-card="' + c.id + '" aria-label="' + escapeHtml(c.name) + '"' +
       ' style="' + style + 'left:' + (left + inset) + 'px;width:' + Math.max(width - 2 * inset, 6) + 'px">' +
       (c.done ? ICON_CHECK : '') + (width >= 48 ? '<span class="bar-text">' + escapeHtml(c.name) + '</span>' : '') + '</button>';
+    if (width < 48) {
+      var afterLeft = left + width + 4 + (c.overdue && state.data.today > c.to ? (state.data.today - c.to) * dayW : 0);
+      html += '<span class="bar-aside" style="left:' + afterLeft + 'px">' + escapeHtml(c.name) + '</span>';
+    }
     if (c.overdue && state.data.today > c.to) {
       var tailLeft = (c.to + 1 - range.from) * dayW;
       var tailWidth = (state.data.today - c.to) * dayW;
@@ -512,15 +515,18 @@
       (action || '') + '</div></div>';
   }
 
+  var LEGEND = '<div class="legend" aria-label="Llegenda de la franja de càrrega">' +
+    '<span><i class="load-1"></i>1 tasca</span><span><i class="load-2"></i>2 alhora</span>' +
+    '<span><i class="load-3"></i>3 o més</span><span><i class="legend-tail"></i>Endarrerida</span></div>';
+
   function renderUndated(cards) {
+    el.undated.hidden = false;
     if (!cards.length) {
-      el.undated.hidden = true;
-      el.undated.innerHTML = '';
+      el.undated.innerHTML = LEGEND;
       return;
     }
-    el.undated.hidden = false;
     var one = cards.length === 1;
-    el.undated.innerHTML = '<details><summary><strong>' + plural(cards.length, 'targeta', 'targetes') + ' sense dates</strong> ' +
+    el.undated.innerHTML = LEGEND + '<details><summary><strong>' + plural(cards.length, 'targeta', 'targetes') + ' sense dates</strong> ' +
       (one ? 'no surt' : 'no surten') + ' al cronograma. ' + (one ? 'Posa-li' : 'Posa-hi') +
       ' una data d\'inici i una de venciment a l\'apartat Dates de la targeta.</summary><ul>' +
       cards.map(function (c) {
@@ -608,6 +614,8 @@
   function trelloTheme() {
     var mode = document.documentElement.getAttribute('data-color-mode');
     if (mode) return mode;
+    var fromArg = t.arg('theme');
+    if (fromArg) return fromArg;
     try {
       var ctx = t.getContext();
       return ctx && (ctx.theme || ctx.initialTheme);

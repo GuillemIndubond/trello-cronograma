@@ -13,8 +13,11 @@
         text: 'Cronograma',
         condition: 'always',
         callback: function (t) {
+          var ctx = {};
+          try { ctx = t.getContext() || {}; } catch (e) {}
           return t.modal({
-            url: base + 'timeline.html?v=20261128195037',
+            url: base + 'timeline.html?v=20261128200242',
+            args: { theme: ctx.theme || ctx.initialTheme || '' },
             fullscreen: true,
             title: 'Cronograma'
           });
